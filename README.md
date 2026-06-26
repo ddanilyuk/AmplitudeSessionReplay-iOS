@@ -26,6 +26,41 @@ To Start, import the library via your preferred package manager.
 Use package `https://github.com/amplitude/AmplitudeSessionReplay-iOS.git`
 Be careful to only add a single library to your target, based on your core analytics library as detailed below.
 
+##### Reducing transitive dependencies with package traits
+
+This package exposes one [SwiftPM trait](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0450-swiftpm-package-traits.md) per integration. Each trait gates the dependencies that only that integration needs, so you can fetch **just** the analytics integration you use instead of all of them:
+
+| Trait | Use it for | Pulls in when enabled |
+| --- | --- | --- |
+| `AmplitudeSwiftSessionReplayPlugin` | Amplitude-Swift | *(nothing extra — core only)* |
+| `AmplitudeiOSSessionReplayMiddleware` | legacy Amplitude-iOS | `Amplitude-iOS` (+ `analytics-connector-ios`) |
+| `AmplitudeSegmentSessionReplayPlugin` | Segment | `analytics-swift` (+ `sovran-swift`, `jsonsafeencoding-swift`) |
+
+**All three traits are enabled by default**, so existing integrations keep working with no changes. To pull in only what you need, override the traits on your package dependency. For example, an Amplitude-Swift app:
+
+```swift
+dependencies: [
+    .package(
+        url: "https://github.com/amplitude/AmplitudeSessionReplay-iOS.git",
+        from: "x.y.z", // a release that includes package-trait support
+        // Listing traits here REPLACES the defaults: only this integration is
+        // enabled, so Amplitude-iOS and analytics-swift are never resolved.
+        traits: ["AmplitudeSwiftSessionReplayPlugin"]
+    )
+]
+```
+
+```swift
+.target(
+    name: "MyApp",
+    dependencies: [
+        .product(name: "AmplitudeSwiftSessionReplayPlugin", package: "AmplitudeSessionReplay-iOS"),
+    ]
+)
+```
+
+In Xcode (16.3+), the same toggles appear under the package dependency's **Traits** section. Package traits require Swift 6.1+ tooling; the always-required `AmplitudeCore` core SDK is never gated. CocoaPods is unaffected — each integration already ships as its own pod.
+
 #### Cocoapods
 Add `pod 'SUB_SPEC', :git => 'https://github.com/amplitude/AmplitudeSessionReplay-iOS.git'` to your Podfile, replacing SUB_SPEC with the appropriate subspec for your core analytics library as detailed below.
 

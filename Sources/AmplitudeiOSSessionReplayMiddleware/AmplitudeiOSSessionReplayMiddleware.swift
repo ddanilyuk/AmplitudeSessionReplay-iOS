@@ -5,6 +5,11 @@
 //  Created by Chris Leonavicius on 8/7/24.
 //
 
+// Compiled only when the "AmplitudeiOSSessionReplayMiddleware" trait is enabled.
+// When the trait is off, the Amplitude-iOS dependency is pruned from the resolved
+// graph and this target builds as an empty module.
+#if AmplitudeiOSSessionReplayMiddleware
+
 import Amplitude
 import AmplitudeCore
 import AmplitudeSessionReplay
@@ -128,3 +133,5 @@ import AmplitudeSessionReplay
         sessionReplay?.recordLog(level: level, message: message, date: date)
     }
 }
+
+#endif

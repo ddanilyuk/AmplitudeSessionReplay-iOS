@@ -5,6 +5,11 @@
 //  Created by Chris Leonavicius on 8/16/24.
 //
 
+// Compiled only when the "AmplitudeSegmentSessionReplayPlugin" trait is enabled.
+// When the trait is off, the Segment (analytics-swift) dependency is pruned from
+// the resolved graph and this target builds as an empty module.
+#if AmplitudeSegmentSessionReplayPlugin
+
 import AmplitudeCore
 import AmplitudeSessionReplay
 import Segment
@@ -114,3 +119,5 @@ public class AmplitudeSegmentSessionReplayPlugin: Segment.Plugin {
         sessionReplay.recordLog(level: level, message: message, date: date)
     }
 }
+
+#endif

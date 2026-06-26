@@ -1,4 +1,5 @@
 {
+  "originHash" : "db62c85b4962d433476799a6ee7ef91f6fae5e36e87dbd894f519a6f9d9c4241",
   "pins" : [
     {
       "identity" : "amplitude-ios",
@@ -55,5 +56,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

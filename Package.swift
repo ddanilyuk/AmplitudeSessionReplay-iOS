@@ -1,4 +1,4 @@
-// swift-tools-version: 5.6
+// swift-tools-version: 6.1
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -23,6 +23,22 @@ let package = Package(
             name: "AmplitudeSegmentSessionReplayPlugin",
             targets: ["AmplitudeSegmentSessionReplayPlugin"]),
     ],
+    traits: [
+        .trait(
+            name: "AmplitudeSwiftSessionReplayPlugin",
+            description: "Session Replay plugin for the Amplitude-Swift SDK."),
+        .trait(
+            name: "AmplitudeiOSSessionReplayMiddleware",
+            description: "Session Replay middleware for the legacy Amplitude-iOS SDK."),
+        .trait(
+            name: "AmplitudeSegmentSessionReplayPlugin",
+            description: "Session Replay plugin for Segment's analytics-swift SDK."),
+        .default(enabledTraits: [
+            "AmplitudeSwiftSessionReplayPlugin",
+            "AmplitudeiOSSessionReplayMiddleware",
+            "AmplitudeSegmentSessionReplayPlugin",
+        ]),
+    ],
     dependencies: [
         .package(url: "https://github.com/amplitude/AmplitudeCore-Swift.git", from: "1.4.2"),
         .package(url: "https://github.com/amplitude/Amplitude-iOS.git", from: "8.22.0"),
@@ -43,12 +59,15 @@ let package = Package(
         .target(name: "AmplitudeiOSSessionReplayMiddleware",
                 dependencies: [
                     .target(name: "AmplitudeSessionReplayWrapper"),
-                    .product(name: "Amplitude", package: "Amplitude-iOS"),
+                    .product(name: "Amplitude", package: "Amplitude-iOS",
+                             condition: .when(traits: ["AmplitudeiOSSessionReplayMiddleware"])),
                 ]),
         .target(name: "AmplitudeSegmentSessionReplayPlugin",
                 dependencies: [
                     .target(name: "AmplitudeSessionReplayWrapper"),
-                    .product(name: "Segment", package: "analytics-swift"),
+                    .product(name: "Segment", package: "analytics-swift",
+                             condition: .when(traits: ["AmplitudeSegmentSessionReplayPlugin"])),
                 ]),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
